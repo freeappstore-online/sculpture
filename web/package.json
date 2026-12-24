@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm generate:icons && vite",
-    "build": "pnpm generate:icons && vite build",
+    "dev": "node scripts/human.mjs && pnpm generate:icons && vite",
+    "build": "node scripts/human.mjs && pnpm generate:icons && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "generate:icons": "pwa-assets-generator --manifest=false"

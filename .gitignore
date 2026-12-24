@@ -11,3 +11,5 @@ dist
 /web/public/pwa-192x192.png
 /web/public/pwa-512x512.png
 /web/public/maskable-icon-512x512.png
+# Packed from the MakeHuman base model by web/scripts/human.mjs at build time.
+/web/public/human.bin
