@@ -2,6 +2,7 @@
 @source "../node_modules/@freeappstore/sdk/dist";
 @source "../../node_modules/@freeappstore/sdk/dist";
 
+@custom-variant short (@media (max-height: 520px));
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep, var(--paper));
@@ -17,19 +18,20 @@
   --color-accent-soft: var(--accent-soft, var(--accent));
   --color-accent-deep: var(--accent-deep, var(--accent));
   --color-accent-hover: var(--accent-hover, var(--accent));
-  --color-sky: var(--sky, #0ea5e9);
-  --color-sky-soft: var(--sky-soft, #e0f2fe);
-  --color-sky-deep: var(--sky-deep, #0369a1);
-  --color-mint: var(--mint, #10b981);
-  --color-mint-soft: var(--mint-soft, #d1fae5);
-  --color-mint-deep: var(--mint-deep, #047857);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-deep: var(--sky-deep);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-deep: var(--mint-deep);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft, var(--success));
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft, var(--warning));
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft, var(--danger));
-  --color-scrim: var(--scrim, rgb(0 0 0 / 45%));
+  --color-scrim: var(--scrim);
+  --color-stage: var(--stage);
   --radius: var(--radius, 12px);
   --radius-sm: var(--radius-sm, 8px);
   --radius-lg: var(--radius-lg, var(--radius));
@@ -54,23 +56,23 @@
 
 @layer base {
 :root {
-  --paper: #ffffff;
-  --ink: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --line-strong: #d1d5db;
-  --panel: #f9fafb;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --accent: #2563eb;
-  --paper-deep: #f3f4f6;
+  --paper: #fbfcfb;
+  --ink: #1b2020;
+  --muted: #586261;
+  --line: #dde2e0;
+  --line-strong: #aeb8b5;
+  --panel: #f2f5f4;
+  --success: #15764a;
+  --warning: #a34d08;
+  --danger: #bb2525;
+  --accent: #1b6a5f;
+  --paper-deep: #e7ecea;
   --ink-strong: var(--ink);
-  --panel-glass: rgba(255, 255, 255, 0.72);
+  --panel-glass: rgba(251, 252, 251, 0.85);
   --popover: var(--paper);
-  --scrim: rgba(0, 0, 0, 0.5);
-  --accent-soft: #dbeafe;
-  --accent-deep: #1e40af;
+  --scrim: rgba(8, 12, 12, 0.5);
+  --accent-soft: #d8ebe6;
+  --accent-deep: #0f4a42;
   --accent-hover: var(--accent-deep);
   --sky: #0284c7;
   --sky-soft: #e0f2fe;
@@ -80,46 +82,50 @@
   --mint-deep: #065f46;
   --success-soft: color-mix(in srgb, var(--success) 15%, var(--paper));
   --warning-soft: color-mix(in srgb, var(--warning) 15%, var(--paper));
-  --danger-soft: color-mix(in srgb, var(--danger) 15%, var(--paper));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--paper));
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
-  --shadow: 0 12px 28px rgba(26, 41, 81, 0.08);
-  --shadow-lg: var(--shadow);
+  --shadow: 0 2px 10px rgba(8, 14, 13, 0.18);
+  --shadow-lg: 0 12px 36px rgba(8, 14, 13, 0.28);
+  /* Behind the 3D view while it loads. */
+  --stage: #3a3a3e;
   --font-display: "Fraunces", Georgia, serif;
   font-family: "Manrope", system-ui, sans-serif;
 }
 
-/* Dark mode: the SDK sets data-theme="dark" on <html> when the system is dark
-   or the user picks dark in the Shell's theme toggle. */
+/* Dark mode: the SDK sets data-theme="dark" on <html>. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0f0f0f;
-  --ink: #f5f5f5;
-  --muted: #9ca3af;
-  --line: #2d2d2d;
-  --line-strong: #404040;
-  --panel: #1a1a1a;
-  --success: #22c55e;
-  --warning: #fbbf24;
-  --danger: #ef4444;
-  --paper-deep: #0a0a0a;
-  --panel-glass: rgba(26, 26, 26, 0.8);
-  --accent: #60a5fa;
-  --accent-soft: #172554;
-  --accent-deep: #bfdbfe;
+  --paper: #171a1a;
+  --ink: #eef2f1;
+  --muted: #a5b0ad;
+  --line: #2f3635;
+  --line-strong: #57625f;
+  --panel: #1e2322;
+  --success: #4fd08c;
+  --warning: #fbbf5c;
+  --danger: #fb8585;
+  --paper-deep: #101313;
+  --popover: #232928;
+  --panel-glass: rgba(30, 35, 34, 0.88);
+  --accent: #73cbbb;
+  --accent-soft: #1f423c;
+  --accent-deep: #b3e8dd;
   --sky: #38bdf8;
   --sky-soft: #082f49;
   --sky-deep: #bae6fd;
   --mint: #34d399;
   --mint-soft: #022c22;
   --mint-deep: #a7f3d0;
-  --shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.6);
+  --stage: #28282c;
 }
 
 /* Shell text preferences scale rem-based typography without blocking zoom. */
-:root[data-text="lg"] { font-size: 112.5%; }
 :root[data-text="sm"] { font-size: 87.5%; }
+:root[data-text="lg"] { font-size: 112.5%; }
 :root[data-text="xl"] { font-size: 137.5%; }
 :root[data-text="xxl"] { font-size: 175%; }
 
@@ -132,6 +138,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
+  overscroll-behavior: none;
 }
 
 h1,
@@ -143,5 +150,7 @@ html { overflow-wrap: anywhere; }
 /* No bottom inset: the Shell pads the bottom itself (its status bar, or the frame). */
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 img, video, canvas { max-width: 100%; }
+button { cursor: pointer; font-family: inherit; }
+button:disabled { cursor: default; }
 
 }
