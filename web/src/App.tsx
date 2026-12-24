@@ -1,78 +1,29 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { initApp } from "@freeappstore/sdk";
-import { type NavItem, PageHeader, Shell } from "@freeappstore/sdk/ui";
+import { initApp } from '@freeappstore/sdk';
+import { type NavItem, Shell, useToast } from '@freeappstore/sdk/ui';
+import { useEffect, useState } from 'react';
+import { studio, useStudio } from './lib/studio';
+import { New } from './screens/New';
+import { Works } from './screens/Works';
+import { Workspace } from './screens/Workspace';
+import { Icon, IconButton } from './ui';
 
-// "sculpture" is replaced by the CLI scaffold or deployment flow with this app's id.
-export const fas = initApp({ appId: "sculpture" });
-
-// The app's screens. Shell renders them as icon + word tabs with the current
-// screen highlighted: a bottom tab bar on phones and tablets (navPlacement="bottom",
-// below 1024px, where PageHeader titles hide visually), the topbar on computers.
-// The app's name shows in the 16px bottom bar of an installed app.
-// Add one entry per primary screen; `title` becomes the browser tab title.
-// Settings and About are not screens: they live behind the topbar's settings
-// button (Shell's built-in Settings page, `about` at its bottom).
-const NAV: NavItem[] = [
-  { label: "Home", href: "/", title: "sculpture", icon: <Icon d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /> },
-  { label: "List", href: "/list", title: "List — sculpture", icon: <Icon d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /> },
-  { label: "Stats", href: "/stats", title: "Stats — sculpture", icon: <Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
-];
-
-// The component for each NAV href. Unknown paths show Home.
-const SCREENS: Record<string, () => ReactNode> = { "/": Home, "/list": List, "/stats": Stats };
-
+export const fas = initApp({ appId: 'sculpture' });
+const NAV: NavItem[] = [{ label: 'Sculpt', href: '/', icon: <Icon name="sculpt" /> }, { label: 'Make', href: '/make', icon: <Icon name="make" /> }, { label: 'Works', href: '/works', icon: <Icon name="works" /> }];
+const here = () => typeof location === 'undefined' ? '/' : location.pathname.replace(/\/+$/, '') || '/';
+function Say() { const t = useToast(); useEffect(() => { studio.say = (text, bad) => t.show(text, { variant: bad ? 'error' : 'success', duration: bad ? 7000 : 4500 }); }, [t]); return null; }
 export default function App() {
-  const [path, setPath] = useState(() => window.location.pathname);
-
-  // Keep the screen in step with the browser's back and forward buttons.
-  useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
-
-  // Nav clicks switch screens without a page load. Shell scrolls to the top
-  // and moves focus to the new screen's PageHeader.
-  const navigate = (href: string) => {
-    window.history.pushState(null, "", href);
-    setPath(window.location.pathname);
-  };
-
-  const Screen = SCREENS[path] ?? Home;
-
-  // No account: the topbar's settings icon opens Settings (your preferences, theme,
-  // text size, install, About). Declare preferences with the settings prop and read
-  // them with useSetting(key). Add signIn only when a feature needs an account.
-  // The 16px bottom bar shows the app's name with "Install app" (worded per
-  // device) in a browser tab, and with the app's address once installed.
-  return (
-    <Shell app={fas} appName={"sculpture"} nav={NAV} navPlacement="bottom" onNavigate={navigate} about={ABOUT}>
-      <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-        <Screen />
-      </div>
-    </Shell>
-  );
-}
-
-const ABOUT = "sculpture is a free app on FreeAppStore.";
-
-// A 20px stroke icon for a nav item. Decorative: the label names the screen.
-function Icon({ d }: { d: string }) {
-  return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
-function Home() {
-  return <PageHeader title={"Welcome to sculpture"} description="Edit web/src/App.tsx to get started." />;
-}
-
-function List() {
-  return <PageHeader title="List" description="A sample screen. Replace it with one of your app's screens, or remove it from NAV." />;
-}
-
-function Stats() {
-  return <PageHeader title="Stats" description="A sample screen. Replace it with one of your app's screens, or remove it from NAV." />;
+  const [at, set] = useState(here), [fresh, setFresh] = useState(false), v = useStudio();
+  const go = (to: string) => { if (to !== here()) history.pushState(null, '', to); set(to); };
+  useEffect(() => { const f = () => set(here()), out = () => { if (document.visibilityState === 'hidden') void studio.flush(); }, warn = (e: BeforeUnloadEvent) => { if (!studio.v.saved) { void studio.flush(); e.preventDefault(); } }; addEventListener('popstate', f); document.addEventListener('visibilitychange', out); addEventListener('beforeunload', warn); return () => { removeEventListener('popstate', f); document.removeEventListener('visibilitychange', out); removeEventListener('beforeunload', warn); }; }, []);
+  const works = at === '/works', state = v.unsaved ? 'Not saved' : v.saving || !v.saved ? 'Saving' : 'Saved';
+  return <Shell app={fas} appName="Sculpture" nav={NAV} navPlacement="bottom" onNavigate={go}
+    headerActions={<>{v.ready && !works ? <span className={`hidden max-w-56 truncate text-sm sm:block ${v.unsaved ? 'text-danger' : 'text-muted'}`}>{v.name}, {state.toLowerCase()}</span> : null}{works ? null : <><IconButton icon="undo" label="Undo" disabled={!v.undo || !!v.busy} onClick={() => studio.undo()} /><IconButton icon="redo" label="Redo" disabled={!v.redo || !!v.busy} onClick={() => studio.redo()} /></>}<IconButton icon="plus" label="New piece" onClick={() => setFresh(true)} /></>}
+    about={<>Sculpture is a free studio for 3D sculpting, 3D printing and working drawings. Your works stay on this device. The figures begin from MakeHuman’s core assets by Data Collection AB, Joel Palmius and Jonas Hauquier, released under CC0. Part of <a href="https://freeappstore.online" className="text-accent underline">freeappstore.online</a>.</>}>
+    <Say />
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      {works ? <Works go={go} onNew={() => setFresh(true)} /> : <Workspace making={at === '/make'} />}
+      {fresh ? <New onClose={() => setFresh(false)} onStart={() => { setFresh(false); if (at !== '/') go('/'); }} /> : null}
+      {v.unsaved && !works ? <p role="alert" className="absolute inset-x-3 top-3 z-30 m-0 rounded-xl bg-danger-soft p-3 text-base text-danger">{v.unsaved}</p> : null}
+    </div>
+  </Shell>;
 }
